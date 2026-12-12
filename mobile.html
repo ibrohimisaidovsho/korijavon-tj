@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#064E3B">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="КориҶавон.tj">
+    <meta name="description" content="Низоми иттилоотӣ-таҳлилии бозори меҳнат ва шуғли хатмкунандагони Ҷумҳурии Тоҷикистон">
+    <title>КориҶавон.tj — Версияи мобилӣ (PWA)</title>
+    <link id="pwa-manifest-link" rel="manifest" href="">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            950: '#022c22',
+                            900: '#064e3b',
+                            800: '#065f46',
+                            700: '#047857',
+                            600: '#059669',
+                            500: '#10b981',
+                            50: '#ecfdf5',
+                        },
+                        gold: {
+                            600: '#d97706',
+                            500: '#f59e0b',
+                            400: '#fbbf24',
+                            100: '#fef3c7',
+                            50: '#fffbeb',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Пешгирии лағжиши уфуқӣ ва танзими баландии 100dvh барои смартфонҳо */
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+            background-color: #e2e8f0;
+        }
+        /* Андозаи 16px барои input-ҳо, то iOS Safari ҳангоми клик экранро калон (zoom) накунад */
+        input, select, textarea {
+            font-size: 16px !important;
+        }
+        .mobile-shell {
+            width: 100%;
+            max-width: 430px;
+            min-height: 100dvh;
+            margin: 0 auto;
+            background-color: #F8FAFC;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 50px rgba(2, 44, 34, 0.18);
+        }
+        /* Нақши миллии тоҷикӣ */
+        .tajik-border {
+            height: 5px;
+            background-color: #064E3B;
+            background-image: url("data:image/svg+xml,%3Csvg width='28' height='5' viewBox='0 0 28 5' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 2.5 L3.5 0 L7 2.5 L3.5 5 Z M14 2.5 L17.5 0 L21 2.5 L17.5 5 Z' fill='%23F59E0B'/%3E%3Ccircle cx='10.5' cy='2.5' r='1' fill='%23FFFFFF' fill-opacity='0.8'/%3E%3Ccircle cx='24.5' cy='2.5' r='1' fill='%23FFFFFF' fill-opacity='0.8'/%3E%3C/svg%3E");
+            background-repeat: repeat-x;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Аниматсияи Bottom Sheet (варақаи поёнии мобилӣ) */
+        @keyframes slideUpSheet {
+            from { transform: translateY(100%); opacity: 0.4; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-sheet {
+            animation: slideUpSheet 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .safe-bottom {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+        .safe-top {
+            padding-top: env(safe-area-inset-top);
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 antialiased selection:bg-emerald-700 selection:text-white">
+
+    <!-- Қолаби асосии мобилӣ (дар телефон 100% ва дар компютер 430px мисли смартфон) -->
+    <div class="mobile-shell">
+
+        <!-- Ҳошияи ороишии миллӣ -->
+        <div class="tajik-border w-full shrink-0"></div>
+
+        <!-- САРЛАВҲАИ МОБИЛӢ (STICKY TOP APP BAR) -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 safe-top">
+            <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+                <!-- Логотип ва нишонаи версияи мобилӣ -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-emerald-900 to-emerald-700 flex items-center justify-center text-gold-400 shadow-sm border border-gold-400/40 shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L2 8l10 5 10-5-10-5z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 10.5v5.5c0 2 2.7 3.5 6 3.5s6-1.5 6-3.5v-5.5" />
+                        </svg>
+                    </div>
+                    <div class="truncate">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-base font-extrabold text-emerald-950 tracking-tight">Кори<span class="text-emerald-700">Ҷавон</span><span class="text-gold-600">.tj</span></span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] font-bold">Мобилӣ</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 truncate">Бозори меҳнати Тоҷикистон • 2026</p>
+                    </div>
+                </div>
+
+                <!-- Тугмаи Насби PWA ва Дархостҳои ман -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openMyActivitySheet()" aria-label="Дархостҳо ва захирашудаҳо" class="relative p-2.5 rounded-xl bg-slate-100 active:bg-slate-200 text-slate-700 transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                        </svg>
+                        <span id="header-saved-badge" class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-gold-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+                    </button>
+
+                    <button onclick="openPwaInstallSheet()" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-900 active:bg-emerald-950 text-white text-[11px] font-bold shadow-sm transition-colors">
+                        <svg class="w-3.5 h-3.5 text-gold-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Насб (PWA)</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- МУҲТАВОИ АСОСИИ БАРНОМА (SCROLLABLE CONTENT) -->
+        <main class="flex-1 pb-24">
+
+            <!-- ================================================================= -->
+            <!-- БАХШИ 1: АСОСӢ (ТАҲЛИЛИ БОЗОРИ МЕҲНАТ)                            -->
+            <!-- ================================================================= -->
+            <section id="view-home" class="p-4 space-y-4">
+                <!-- Баннери муаррифии озмунӣ -->
+                <div class="rounded-2xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 p-4 text-white shadow-md border border-emerald-700/60">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-[10px] font-bold mb-1.5">
+                        <span>★</span>
+                        <span>Ҷоизаи Кумитаи кор бо ҷавонон ва варзиш — 2026</span>
+                    </div>
+                    <h1 class="text-base font-extrabold leading-snug">Низоми таҳлилии бозори меҳнат ва шуғли хатмкунандагони ҶТ</h1>
+                    <p class="text-xs text-emerald-100/90 mt-1 leading-relaxed">Таҳлили зиндаи талаботи кадрӣ дар 5 минтақаи кишвар ва пайвастсозии зеҳнӣ бо корфармоён.</p>
+                </div>
+
+                <!-- Кортҳои KPI бо лағжиши уфуқӣ (Swipeable Horizontal Cards) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Нишондиҳандаҳои калидӣ</h2>
+                        <span class="text-[11px] text-emerald-700 font-semibold">← Лағжонед →</span>
+                    </div>
+                    <div class="flex overflow-x-auto no-scrollbar gap-3 pb-1 -mx-4 px-4">
+                        <div class="min-w-[155px] bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm border-l-4 border-l-emerald-700 shrink-0">
+                            <div class="text-[11px] font-semibold text-slate-500">Ҷойҳои кории фаъол</div>
+                            <div id="kpi-vac-count" class="text-xl font-extrabold text-emerald-950 mt-1">1 480+</div>
+                            <div class="text-[10px] font-bold text-emerald-700 mt-1">+18.4% нисбат ба 2025</div>
+                        </div>
+                        <div class="min-w-[155px] bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm border-l-4 border-l-gold-500 shrink-0">
+                            <div class="text-[11px] font-semibold text-slate-500">Хатмкунандагон</div>
+                            <div id="kpi-grad-count" class="text-xl font-extrabold text-emerald-950 mt-1">8 920</div>
+                            <div class="text-[10px] font-bold text-gold-600 mt-1">Донишгоҳу коллеҷҳо</div>
+                        </div>
+                        <div class="min-w-[155px] bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm border-l-4 border-l-emerald-500 shrink-0">
+                            <div class="text-[11px] font-semibold text-slate-500">Таъмини шуғл</div>
+                            <div id="kpi-emp-rate" class="text-xl font-extrabold text-emerald-700 mt-1">84.6%</div>
+                            <div class="text-[10px] font-semibold text-slate-500 mt-1">Нишондиҳандаи миллӣ</div>
+                        </div>
+                        <div class="min-w-[175px] bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm border-l-4 border-l-red-500 shrink-0">
+                            <div class="text-[11px] font-semibold text-slate-500">Норасоии кадрӣ</div>
+                            <div class="text-base font-extrabold text-slate-900 mt-1">IT ва Муҳандисӣ</div>
+                            <div class="text-[10px] font-bold text-red-600 mt-1">Талабот +34% зиёд</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Филтри минтақавӣ (Interactive Region Chips) -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-emerald-950">Интихоби минтақаи ҶТ</h3>
+                        <span id="region-avg-salary" class="text-xs font-extrabold text-gold-600 bg-gold-50 border border-gold-200 px-2.5 py-0.5 rounded-lg">Маоши миёна: 3 850 с.</span>
+                    </div>
+
+                    <div id="home-region-chips" class="flex overflow-x-auto no-scrollbar gap-2 pb-1">
+                        <!-- Бо JS пур мешавад -->
+                    </div>
+
+                    <!-- Хулосаи минтақавии зинда -->
+                    <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-emerald-950" id="region-summary-title">Ҷумҳурии Тоҷикистон (Умумӣ)</span>
+                            <span class="font-extrabold text-emerald-700" id="region-ratio-badge">Талабот: 1 480 • Пешниҳод: 8 920</span>
+                        </div>
+                        <p id="region-top-needs" class="text-xs text-slate-700 leading-relaxed">
+                            <strong>Ихтисосҳои серталаб:</strong> Барномасозон, муҳандисони энергетика, табибони оилавӣ ва агротехнологҳо.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Диаграммаи муқоисавии Талабот ва Пешниҳод дар 6 соҳа -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-emerald-950">Талабот ва Пешниҳод аз рӯйи 6 соҳа</h3>
+                        <div class="flex items-center gap-4 mt-1 text-[11px] font-semibold text-slate-600">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-700 inline-block"></span>Талаботи корфармоён</span>
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-gold-500 inline-block"></span>Хатмкунандагон</span>
+                        </div>
+                    </div>
+
+                    <div id="mobile-sector-bars" class="space-y-3.5">
+                        <!-- Бо JS пур мешавад -->
+                    </div>
+                </div>
+
+                <!-- Дурнамои солҳои 2026–2030 ва Содироти махзан -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-extrabold text-emerald-950">Дурнамои рушд (2026–2030)</h3>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Таҳлили AI</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="font-extrabold text-emerald-800 text-sm">+42%</div>
+                            <div class="font-bold text-slate-800 mt-0.5">IT ва Иқтисоди рақамӣ</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Барномасозӣ, AI, FinTech</div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                            <div class="font-extrabold text-gold-600 text-sm">+35%</div>
+                            <div class="font-bold text-slate-800 mt-0.5">Энергетика ва Саноат</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">НБО Роғун, энергияи сабз</div>
+                        </div>
+                    </div>
+
+                    <!-- Тугмаҳои содироти махзан -->
+                    <div class="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+                        <button onclick="exportMobileData('csv')" class="py-2.5 px-3 rounded-xl bg-emerald-50 active:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold flex items-center justify-center gap-1.5">
+                            <span>↓ Содироти CSV</span>
+                        </button>
+                        <button onclick="exportMobileData('json')" class="py-2.5 px-3 rounded-xl bg-gold-50 active:bg-gold-100 text-gold-600 border border-gold-200 text-xs font-bold flex items-center justify-center gap-1.5">
+                            <span>↓ Содироти JSON</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- БАХШИ 2: ВАКАНСИЯҲО (ҶОЙҲОИ КОРӢ ВА ТАҶРИБАОМӮЗӢ)                -->
+            <!-- ================================================================= -->
+            <section id="view-jobs" class="hidden p-4 space-y-3.5">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-extrabold text-emerald-950">Бозори ҷойҳои кории холӣ</h2>
+                        <span id="jobs-count-label" class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full">10 вакансия</span>
+                    </div>
+
+                    <!-- Ҷустуҷӯи фаврӣ -->
+                    <div class="relative">
+                        <input type="text" id="job-search-input" oninput="renderJobs()" placeholder="Ҷустуҷӯи вазифа, ширкат ё малака..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 outline-none bg-slate-50">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+
+                    <!-- Филтри категорияҳо (Horizontal Scrollable Pills) -->
+                    <div id="job-category-pills" class="flex overflow-x-auto no-scrollbar gap-2 pb-0.5">
+                        <!-- Бо JS пур мешавад -->
+                    </div>
+                </div>
+
+                <!-- Рӯйхати кортҳои вакансияҳо -->
+                <div id="jobs-list-container" class="space-y-3">
+                    <!-- Бо JS пур мешавад -->
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- БАХШИ 3: AI-МУВОФИҚ (ПАЙВАСТСОЗИИ ЗЕҲНӢ)                         -->
+            <!-- ================================================================= -->
+            <section id="view-ai" class="hidden p-4 space-y-4">
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-gold-600">Алгоритми зеҳнии интихоби кор</span>
+                        <h2 class="text-base font-extrabold text-emerald-950 mt-0.5">Пайвастсозии хатмкунанда бо корфармо</h2>
+                    </div>
+
+                    <div>
+                        <label for="ai-grad-select" class="block text-xs font-bold text-slate-700 mb-1">Хатмкунандаро интихоб кунед:</label>
+                        <select id="ai-grad-select" onchange="onAiGraduateChange()" class="w-full px-3 py-2.5 rounded-xl border-2 border-emerald-700 bg-emerald-50/40 font-bold text-slate-900 outline-none">
+                            <!-- Бо JS пур мешавад -->
+                        </select>
+                    </div>
+
+                    <!-- Танзимоти зуд барои санҷиши меъёрҳо -->
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label for="ai-sector-input" class="block text-[11px] font-semibold text-slate-500 mb-0.5">Соҳа</label>
+                                <select id="ai-sector-input" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-slate-800">
+                                    <option value="Технологияҳои иттилоотӣ">IT ва Рақамӣ</option>
+                                    <option value="Молия ва бонкдорӣ">Молия ва бонкдорӣ</option>
+                                    <option value="Саноат ва энергетика">Саноат ва энергетика</option>
+                                    <option value="Тиб ва тандурустӣ">Тиб ва тандурустӣ</option>
+                                    <option value="Маориф">Маориф</option>
+                                    <option value="Кишоварзӣ">Кишоварзӣ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ai-region-input" class="block text-[11px] font-semibold text-slate-500 mb-0.5">Минтақа</label>
+                                <select id="ai-region-input" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-semibold text-slate-800">
+                                    <option value="ш. Душанбе">ш. Душанбе</option>
+                                    <option value="вил. Суғд">вил. Суғд</option>
+                                    <option value="вил. Хатлон">вил. Хатлон</option>
+                                    <option value="ВМКБ">ВМКБ</option>
+                                    <option value="НТҶ">НТҶ</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="ai-gpa-input" class="block text-[11px] font-semibold text-slate-500 mb-0.5">GPA (то 5.0)</label>
+                                <input type="number" id="ai-gpa-input" step="0.1" min="2.5" max="5.0" value="4.8" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white font-bold text-slate-900">
+                            </div>
+                            <div class="col-span-2">
+                                <label for="ai-skills-input" class="block text-[11px] font-semibold text-slate-500 mb-0.5">Малакаҳо</label>
+                                <input type="text" id="ai-skills-input" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white text-slate-800">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="runAiMatcher()" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-900 to-emerald-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                        <span>⚡ Ҳисоб кардани мутобиқати AI</span>
+                    </button>
+                </div>
+
+                <!-- Натиҷаҳои AI -->
+                <div class="space-y-3" id="ai-results-list">
+                    <!-- Бо JS пур мешавад -->
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- БАХШИ 4: КАДРҲО (МАХЗАНИ ХАТМКУНАНДАГОН)                          -->
+            <!-- ================================================================= -->
+            <section id="view-grads" class="hidden p-4 space-y-3.5">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-base font-extrabold text-emerald-950">Махзани хатмкунандагон</h2>
+                        <span id="grads-count-label" class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full">12 кадр</span>
+                    </div>
+
+                    <!-- Сегменти Донишгоҳ / Коллеҷ -->
+                    <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="setGradLevelFilter('all')" id="g-lvl-all" class="py-2 rounded-lg text-xs font-extrabold bg-white text-emerald-900 shadow-sm">Ҳама</button>
+                        <button onclick="setGradLevelFilter('Донишгоҳ')" id="g-lvl-uni" class="py-2 rounded-lg text-xs font-bold text-slate-600">Донишгоҳҳо</button>
+                        <button onclick="setGradLevelFilter('Коллеҷ')" id="g-lvl-col" class="py-2 rounded-lg text-xs font-bold text-slate-600">Коллеҷҳо</button>
+                    </div>
+
+                    <!-- Филтри минтақавӣ -->
+                    <select id="grad-region-filter" onchange="renderGraduates()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-slate-800 outline-none">
+                        <option value="all">Ҳамаи минтақаҳои ҶТ</option>
+                        <option value="ш. Душанбе">ш. Душанбе</option>
+                        <option value="вил. Суғд">вил. Суғд</option>
+                        <option value="вил. Хатлон">вил. Хатлон</option>
+                        <option value="ВМКБ">ВМКБ</option>
+                        <option value="НТҶ">НТҶ</option>
+                    </select>
+                </div>
+
+                <!-- Рӯйхати хатмкунандагон -->
+                <div id="grads-list-container" class="space-y-3">
+                    <!-- Бо JS пур мешавад -->
+                </div>
+            </section>
+
+            <!-- ================================================================= -->
+            <!-- БАХШИ 5: САБТИ НОМ (ДАРХОСТИ ХАТМКУНАНДА / ЭЪЛОНИ КОРФАРМО)        -->
+            <!-- ================================================================= -->
+            <section id="view-register" class="hidden p-4 space-y-4">
+                <!-- Интихоби намуди шакл -->
+                <div class="grid grid-cols-2 gap-1.5 bg-slate-200/80 p-1.5 rounded-2xl">
+                    <button id="reg-tab-grad" onclick="switchRegType('grad')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-900 text-white shadow-sm transition-all">
+                        Хатмкунанда
+                    </button>
+                    <button id="reg-tab-emp" onclick="switchRegType('emp')" class="py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 transition-all">
+                        Корфармо (Эълон)
+                    </button>
+                </div>
+
+                <!-- Шакли А: Бақайдгирии Хатмкунанда -->
+                <div id="reg-form-grad-box" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+                    <div>
+                        <span class="text-[11px] font-bold text-emerald-700 uppercase">Шиносномаи рақамии 2026</span>
+                        <h2 class="text-base font-extrabold text-emerald-950">Бақайдгирии хатмкунанда</h2>
+                    </div>
+
+                    <form id="mobile-grad-form" onsubmit="submitNewGraduate(event)" class="space-y-3">
+                        <div>
+                            <label for="m-grad-name" class="block text-xs font-bold text-slate-700 mb-1">Ному насаби пурра *</label>
+                            <input type="text" id="m-grad-name" required placeholder="Масалан: Каримзода Сорбон Анвар" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-emerald-700 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="m-grad-level" class="block text-xs font-bold text-slate-700 mb-1">Зинаи таҳсил *</label>
+                                <select id="m-grad-level" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white outline-none">
+                                    <option value="Донишгоҳ">Донишгоҳ</option>
+                                    <option value="Коллеҷ">Коллеҷ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="m-grad-gpa" class="block text-xs font-bold text-slate-700 mb-1">GPA (то 5.0) *</label>
+                                <input type="number" id="m-grad-gpa" step="0.1" min="2.5" max="5.0" value="4.7" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="m-grad-uni" class="block text-xs font-bold text-slate-700 mb-1">Донишгоҳ ё коллеҷ *</label>
+                            <input type="text" id="m-grad-uni" required placeholder="Масалан: Донишгоҳи миллии Тоҷикистон (ДМТ)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                        </div>
+
+                        <div>
+                            <label for="m-grad-spec" class="block text-xs font-bold text-slate-700 mb-1">Ихтисос *</label>
+                            <input type="text" id="m-grad-spec" required placeholder="Масалан: Барномасозӣ ва низомҳои иттилоотӣ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="m-grad-sector" class="block text-xs font-bold text-slate-700 mb-1">Соҳа *</label>
+                                <select id="m-grad-sector" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white outline-none">
+                                    <option value="Технологияҳои иттилоотӣ">IT ва Рақамӣ</option>
+                                    <option value="Молия ва бонкдорӣ">Молия ва бонкдорӣ</option>
+                                    <option value="Саноат ва энергетика">Саноат ва энергетика</option>
+                                    <option value="Тиб ва тандурустӣ">Тиб ва тандурустӣ</option>
+                                    <option value="Маориф">Маориф</option>
+                                    <option value="Кишоварзӣ">Кишоварзӣ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="m-grad-region" class="block text-xs font-bold text-slate-700 mb-1">Минтақа *</label>
+                                <select id="m-grad-region" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white outline-none">
+                                    <option value="ш. Душанбе">ш. Душанбе</option>
+                                    <option value="вил. Суғд">вил. Суғд</option>
+                                    <option value="вил. Хатлон">вил. Хатлон</option>
+                                    <option value="ВМКБ">ВМКБ</option>
+                                    <option value="НТҶ">НТҶ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="m-grad-skills" class="block text-xs font-bold text-slate-700 mb-1">Малакаҳо (бо вергул) *</label>
+                            <input type="text" id="m-grad-skills" required placeholder="Python, SQL, Забони англисӣ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-emerald-800 active:bg-emerald-900 text-white font-extrabold text-sm shadow-md">
+                            ✓ Сабт ва гирифтани шиносномаи рақамӣ
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Шакли Б: Эълони вакансия аз ҷониби Корфармо -->
+                <div id="reg-form-emp-box" class="hidden bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3.5">
+                    <div>
+                        <span class="text-[11px] font-bold text-gold-600 uppercase">Барои ширкатҳо ва корхонаҳо</span>
+                        <h2 class="text-base font-extrabold text-emerald-950">Нашри ҷойи кории нав</h2>
+                    </div>
+
+                    <form id="mobile-emp-form" onsubmit="submitNewVacancy(event)" class="space-y-3">
+                        <div>
+                            <label for="m-emp-company" class="block text-xs font-bold text-slate-700 mb-1">Номи корхона / ширкат *</label>
+                            <input type="text" id="m-emp-company" required placeholder="Масалан: ҶСК «Алиф Бонк»" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                        </div>
+
+                        <div>
+                            <label for="m-emp-title" class="block text-xs font-bold text-slate-700 mb-1">Номи вазифа *</label>
+                            <input type="text" id="m-emp-title" required placeholder="Масалан: Таҳлилгари махзанҳои иттилоотӣ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="m-emp-cat" class="block text-xs font-bold text-slate-700 mb-1">Категория *</label>
+                                <select id="m-emp-cat" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white outline-none">
+                                    <option value="IT">IT</option>
+                                    <option value="Бонкӣ">Бонкӣ</option>
+                                    <option value="Муҳандисӣ">Муҳандисӣ</option>
+                                    <option value="Тиб">Тиб</option>
+                                    <option value="Маориф">Маориф</option>
+                                    <option value="Таҷрибаомӯзӣ">Таҷрибаомӯзӣ</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="m-emp-region" class="block text-xs font-bold text-slate-700 mb-1">Минтақа *</label>
+                                <select id="m-emp-region" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white outline-none">
+                                    <option value="ш. Душанбе">ш. Душанбе</option>
+                                    <option value="вил. Суғд">вил. Суғд</option>
+                                    <option value="вил. Хатлон">вил. Хатлон</option>
+                                    <option value="ВМКБ">ВМКБ</option>
+                                    <option value="НТҶ">НТҶ</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="m-emp-sal-min" class="block text-xs font-bold text-slate-700 mb-1">Маош аз (сомонӣ) *</label>
+                                <input type="number" id="m-emp-sal-min" value="3500" min="1000" step="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                            </div>
+                            <div>
+                                <label for="m-emp-sal-max" class="block text-xs font-bold text-slate-700 mb-1">Маош то (сомонӣ) *</label>
+                                <input type="number" id="m-emp-sal-max" value="5500" min="1000" step="100" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="m-emp-skills" class="block text-xs font-bold text-slate-700 mb-1">Талабот ба малакаҳо *</label>
+                            <input type="text" id="m-emp-skills" required placeholder="SQL, Excel, Таҳлил, Кори дастаҷамъӣ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 outline-none">
+                        </div>
+
+                        <button type="submit" class="w-full py-3.5 rounded-xl bg-gold-600 active:bg-gold-500 text-white font-extrabold text-sm shadow-md">
+                            + Нашри вакансия дар барнома
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- НАВИГАТСИЯИ ПОЁНИИ МОБИЛӢ (FIXED BOTTOM TAB BAR — 5 БАХШ) -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom shadow-[0_-4px_20px_rgba(0,0,0,0.06)]" aria-label="Менюи асосии мобилӣ">
+            <div class="grid grid-cols-5">
+                <button onclick="switchMobileTab('home')" id="nav-btn-home" class="min-h-[58px] flex flex-col items-center justify-center gap-0.5 text-emerald-800 font-extrabold transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    <span class="text-[10px]">Асосӣ</span>
+                </button>
+
+                <button onclick="switchMobileTab('jobs')" id="nav-btn-jobs" class="min-h-[58px] flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    <span class="text-[10px]">Вакансияҳо</span>
+                </button>
+
+                <button onclick="switchMobileTab('ai')" id="nav-btn-ai" class="min-h-[58px] flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition-colors">
+                    <div class="w-8 h-6 rounded-full bg-gold-500/15 flex items-center justify-center text-gold-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                    </div>
+                    <span class="text-[10px] font-bold">AI-Мувофиқ</span>
+                </button>
+
+                <button onclick="switchMobileTab('grads')" id="nav-btn-grads" class="min-h-[58px] flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    <span class="text-[10px]">Кадрҳо</span>
+                </button>
+
+                <button onclick="switchMobileTab('register')" id="nav-btn-register" class="min-h-[58px] flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span class="text-[10px]">Сабти ном</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- ================================================================= -->
+        <!-- BOTTOM SHEET MODAL (ВАРАҚАИ ПОЁНИИ МОБИЛӢ)                        -->
+        <!-- ================================================================= -->
+        <div id="bottom-sheet-overlay" onclick="closeBottomSheetOnBackdrop(event)" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-[2px] flex items-end justify-center">
+            <div class="w-full max-w-[430px] bg-white rounded-t-3xl max-h-[88dvh] overflow-y-auto shadow-2xl animate-sheet safe-bottom">
+                <!-- Дастаки кашидан (Drag Handle) -->
+                <div class="sticky top-0 bg-white pt-3 pb-2 px-5 border-b border-slate-100 flex items-center justify-between z-10">
+                    <div class="w-10 h-1.5 rounded-full bg-slate-300 mx-auto"></div>
+                    <button onclick="closeBottomSheet()" aria-label="Пӯшидан" class="absolute right-4 top-2.5 w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-sm flex items-center justify-center">✕</button>
+                </div>
+                <div id="bottom-sheet-body" class="p-5">
+                    <!-- Муҳтаво бо JS ворид мешавад -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ОГОҲИНОМАИ ЗУД (MOBILE TOAST) -->
+        <div id="mobile-toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden w-[90%] max-w-[390px] bg-emerald-950 text-white px-4 py-3 rounded-2xl shadow-xl border border-gold-400/50 text-xs font-bold items-center gap-2.5">
+            <span class="text-gold-400 text-base shrink-0">✓</span>
+            <span id="mobile-toast-text" class="leading-snug">Амалиёт бо муваффақият иҷро шуд</span>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. ТАНЗИМИ ДИНАМИКИИ PWA MANIFEST БАРОИ НАСБ ДАР СМАРТФОН
+        // =========================================================================
+        (function setupDynamicPwaManifest() {
+            const manifestObj = {
+                name: 'КориҶавон.tj — Бозори меҳнати Тоҷикистон',
+                short_name: 'КориҶавон.tj',
+                description: 'Низоми иттилоотӣ-таҳлилии бозори меҳнат ва шуғли хатмкунандагони Ҷумҳурии Тоҷикистон',
+                start_url: '.',
+                display: 'standalone',
+                background_color: '#064E3B',
+                theme_color: '#064E3B',
+                icons: [
+                    {
+                        src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23064E3B'/%3E%3Cpath d='M96 42L32 74l64 32 64-32-64-32zm-38 48v35c0 13 17 22 38 22s38-9 38-22V90' fill='none' stroke='%23F59E0B' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+                        sizes: '192x192',
+                        type: 'image/svg+xml'
+                    }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+            const link = document.getElementById('pwa-manifest-link');
+            if (link) link.href = URL.createObjectURL(blob);
+        })();
+
+        // =========================================================================
+        // 2. МАЪЛУМОТИ МИНТАҚАВӢ ВА 6 СОҲАИ АСОСӢ
+        // =========================================================================
+        const REGIONS_LIST = ['Ҳамаи ҶТ', 'ш. Душанбе', 'вил. Хатлон', 'вил. Суғд', 'ВМКБ', 'НТҶ'];
+
+        const SECTORS_6 = [
+            'Технологияҳои иттилоотӣ',
+            'Тиб ва тандурустӣ',
+            'Маориф',
+            'Саноат ва энергетика',
+            'Кишоварзӣ',
+            'Молия ва бонкдорӣ'
+        ];
+
+        const REGION_STATS = {
+            'Ҳамаи ҶТ': {
+                vacancies: '1 480+',
+                graduates: '8 920',
+                empRate: '84.6%',
+                avgSalary: '3 850 с.',
+                ratioText: 'Талабот: 1 480 • Пешниҳод: 8 920',
+                topNeeds: 'Барномасозон, муҳандисони энергетика, табибони оилавӣ ва агротехнологҳо.',
+                demand: [340, 260, 220, 310, 190, 160],
+                supply: [230, 290, 1650, 250, 310, 2450]
+            },
+            'ш. Душанбе': {
+                vacancies: '620+',
+                graduates: '3 410',
+                empRate: '88.2%',
+                avgSalary: '4 450 с.',
+                ratioText: 'Талабот: 620 • Пешниҳод: 3 410',
+                topNeeds: 'Барномасозони Full-Stack, таҳлилгарони молия, муҳандисони шаҳрсозӣ.',
+                demand: [210, 95, 80, 105, 30, 100],
+                supply: [145, 130, 620, 95, 65, 1120]
+            },
+            'вил. Хатлон': {
+                vacancies: '320+',
+                graduates: '2 140',
+                empRate: '81.5%',
+                avgSalary: '3 200 с.',
+                ratioText: 'Талабот: 320 • Пешниҳод: 2 140',
+                topNeeds: 'Агротехнологҳо, муҳандисони барқ, омӯзгорони забонҳои хориҷӣ.',
+                demand: [35, 65, 60, 65, 75, 20],
+                supply: [25, 60, 430, 50, 120, 510]
+            },
+            'вил. Суғд': {
+                vacancies: '350+',
+                graduates: '2 280',
+                empRate: '85.4%',
+                avgSalary: '3 750 с.',
+                ratioText: 'Талабот: 350 • Пешниҳод: 2 280',
+                topNeeds: 'Муҳандисони саноати маъдан, барномасозон, мутахассисони бонкӣ.',
+                demand: [65, 55, 45, 95, 60, 30],
+                supply: [45, 55, 390, 75, 85, 560]
+            },
+            'ВМКБ': {
+                vacancies: '85+',
+                graduates: '410',
+                empRate: '79.8%',
+                avgSalary: '3 100 с.',
+                ratioText: 'Талабот: 85 • Пешниҳод: 410',
+                topNeeds: 'Табибони оилавӣ, муҳандисони гидроэнергетика, роҳбаладони сайёҳӣ.',
+                demand: [12, 22, 15, 20, 10, 6],
+                supply: [6, 15, 90, 12, 15, 110]
+            },
+            'НТҶ': {
+                vacancies: '105+',
+                graduates: '680',
+                empRate: '82.1%',
+                avgSalary: '3 400 с.',
+                ratioText: 'Талабот: 105 • Пешниҳод: 680',
+                topNeeds: 'Мутахассисони сохтмони НБО Роғун, фелдшерҳо, агрономҳо.',
+                demand: [18, 23, 20, 25, 15, 4],
+                supply: [9, 30, 120, 18, 25, 150]
+            }
+        };
+
+        // =========================================================================
+        // 3. ВАКАНСИЯҲОИ ВОҚЕӢ (10 ШИРКАТ ВА МУАССИСАИ ТОҶИКИСТОН)
+        // =========================================================================
+        const DEFAULT_VACANCIES = [
+            {
+                id: 'VAC-01',
+                title: 'Барномасози Python / Таҳлилгари додаҳо',
+                company: 'ҶСК «Алиф Бонк»',
+                category: 'IT',
+                sector: 'Технологияҳои иттилоотӣ',
+                region: 'ш. Душанбе',
+                salaryMin: 4800,
+                salaryMax: 7500,
+                skills: ['Python', 'SQL', 'Таҳлили додаҳо', 'PowerBI'],
+                desc: 'Таҳия ва таҳлили махзанҳои иттилоотии молиявӣ ва хизматрасониҳои рақамии бонк.'
+            },
+            {
+                id: 'VAC-02',
+                title: 'Барномасози Frontend (Таҷрибаомӯзии пардохтшаванда)',
+                company: 'Ширкати мобилии «Tcell»',
+                category: 'Таҷрибаомӯзӣ',
+                sector: 'Технологияҳои иттилоотӣ',
+                region: 'ш. Душанбе',
+                salaryMin: 2600,
+                salaryMax: 4200,
+                skills: ['JavaScript', 'React', 'HTML/CSS', 'UI/UX'],
+                desc: 'Таҷрибаомӯзии 3-моҳа бо қабули минбаъда ба кори доимӣ барои хатмкунандагони факултетҳои IT.'
+            },
+            {
+                id: 'VAC-03',
+                title: 'Муҳандиси шабакаҳои барқӣ ва реле',
+                company: 'ҶСК «НБО Роғун»',
+                category: 'Муҳандисӣ',
+                sector: 'Саноат ва энергетика',
+                region: 'НТҶ',
+                salaryMin: 4500,
+                salaryMax: 6800,
+                skills: ['Энергетика', 'AutoCAD', 'Реле ва автоматика'],
+                desc: 'Назорат ва хизматрасонии техникии таҷҳизоти гидроэнергетикӣ. Бо хобгоҳ таъмин карда мешавад.'
+            },
+            {
+                id: 'VAC-04',
+                title: 'Табиби оилавӣ ва мутахассиси ташхис',
+                company: 'Маркази тиббии «Истиқлол»',
+                category: 'Тиб',
+                sector: 'Тиб ва тандурустӣ',
+                region: 'ш. Душанбе',
+                salaryMin: 3400,
+                salaryMax: 5000,
+                skills: ['Ташхиси клиникӣ', 'Тибби оилавӣ', 'Ёрии таъҷилӣ'],
+                desc: 'Қабул ва муоинаи беморон бо истифода аз таҷҳизоти муосири ташхисӣ.'
+            },
+            {
+                id: 'VAC-05',
+                title: 'Муҳандиси истеҳсолот ва назорати сифат',
+                company: '«Авесто Гурӯҳ» (Avesto Group)',
+                category: 'Муҳандисӣ',
+                sector: 'Саноат ва энергетика',
+                region: 'ш. Душанбе',
+                salaryMin: 3800,
+                salaryMax: 5600,
+                skills: ['Идоракунии истеҳсолот', 'ISO', 'AutoCAD'],
+                desc: 'Назорати раванди истеҳсоли саноатӣ ва ҷорӣ намудани технологияҳои нави автоматикунонӣ.'
+            },
+            {
+                id: 'VAC-06',
+                title: 'Мутахассиси қарздиҳии рақамӣ ва молия',
+                company: 'ҶСК «Бонки Эсхата»',
+                category: 'Бонкӣ',
+                sector: 'Молия ва бонкдорӣ',
+                region: 'вил. Суғд',
+                salaryMin: 3200,
+                salaryMax: 4900,
+                skills: ['Таҳлили молиявӣ', 'Excel', 'Қарздиҳӣ'],
+                desc: 'Арзёбии лоиҳаҳои тиҷоратии ҷавонон ва пешниҳоди хизматрасониҳои бонкӣ.'
+            },
+            {
+                id: 'VAC-07',
+                title: 'Мутахассиси низомҳои иттилоотии авиатсионӣ',
+                company: 'Ширкати ҳавопаймоии «Сомон Эйр»',
+                category: 'IT',
+                sector: 'Технологияҳои иттилоотӣ',
+                region: 'ш. Душанбе',
+                salaryMin: 4200,
+                salaryMax: 6200,
+                skills: ['Маъмурияти шабака', 'SQL', 'Забони англисӣ'],
+                desc: 'Дастгирии техникии низомҳои бронкунии чиптаҳо ва амнияти иттилоотии ширкат.'
+            },
+            {
+                id: 'VAC-08',
+                title: 'Омӯзгори фанни информатика ва барномасозӣ',
+                company: 'Донишгоҳи миллии Тоҷикистон (ДМТ)',
+                category: 'Маориф',
+                sector: 'Маориф',
+                region: 'ш. Душанбе',
+                salaryMin: 2800,
+                salaryMax: 4100,
+                skills: ['Python', 'Методикаи таълим', 'Таҳқиқоти илмӣ'],
+                desc: 'Гузаронидани машғулиятҳои амалӣ аз рӯйи фанни барномасозӣ ва махзани додаҳо.'
+            },
+            {
+                id: 'VAC-09',
+                title: 'Агротехнолог оид ба боғдории интенсивӣ',
+                company: 'ҶДММ «Хуҷанд-Агро»',
+                category: 'Таҷрибаомӯзӣ',
+                sector: 'Кишоварзӣ',
+                region: 'вил. Суғд',
+                salaryMin: 3000,
+                salaryMax: 4500,
+                skills: ['Агротехнология', 'Обёрии қатрагӣ', 'Хокшиносӣ'],
+                desc: 'Татбиқи усулҳои муосири парвариши ниҳолҳо ва обёрии сарфакорона.'
+            },
+            {
+                id: 'VAC-10',
+                title: 'Мутахассиси рақамисозии саноат',
+                company: 'Вазорати саноат ва технологияҳои нави ҶТ',
+                category: 'Муҳандисӣ',
+                sector: 'Саноат ва энергетика',
+                region: 'ш. Душанбе',
+                salaryMin: 3500,
+                salaryMax: 5200,
+                skills: ['Таҳлили додаҳо', 'Саноат', 'Excel / PowerBI'],
+                desc: 'Ҷамъоварӣ ва таҳлили нишондиҳандаҳои корхонаҳои саноатии кишвар дар махзани ягона.'
+            }
+        ];
+
+        // =========================================================================
+        // 4. МАХЗАНИ ХАТМКУНАНДАГОН (12 КАДРИ ҶАВОН АЗ ДОНИШГОҲУ КОЛЛЕҶҲОИ ҶТ)
+        // =========================================================================
+        const DEFAULT_GRADUATES = [
+            {
+                id: 'KJV-2026-101',
+                name: 'Сафарзода Беҳрӯз Акбар',
+                uni: 'Донишгоҳи миллии Тоҷикистон (ДМТ)',
+                level: 'Донишгоҳ',
+                specialty: 'Низомҳои иттилоотӣ ва технологияҳо',
+                sector: 'Технологияҳои иттилоотӣ',
+                region: 'ш. Душанбе',
+                gpa: 4.9,
+                skills: ['Python', 'SQL', 'Таҳлили додаҳо', 'PowerBI'],
+                project: 'Махзани таҳлилии бозори меҳнати ҷавонони Тоҷикистон',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-102',
+                name: 'Раҳимов Сомон Далерович',
+                uni: 'Донишгоҳи техникии Тоҷикистон ба номи М.С. Осимӣ (ДТТ)',
+                level: 'Донишгоҳ',
+                specialty: 'Нерӯгоҳҳои барқӣ ва шабакаҳои энергетикӣ',
+                sector: 'Саноат ва энергетика',
+                region: 'ш. Душанбе',
+                gpa: 4.8,
+                skills: ['Энергетика', 'AutoCAD', 'Реле ва автоматика'],
+                project: 'Автоматикунонии зеристгоҳҳои барқии 220 кВ',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-103',
+                name: 'Каримова Мадина Рустамовна',
+                uni: 'Донишгоҳи давлатии Хуҷанд ба номи Б. Ғафуров (ДДХ)',
+                level: 'Донишгоҳ',
+                specialty: 'Барномасозӣ ва амнияти иттилоотӣ',
+                sector: 'Технологияҳои иттилоотӣ',
+                region: 'вил. Суғд',
+                gpa: 4.9,
+                skills: ['JavaScript', 'React', 'HTML/CSS', 'UI/UX'],
+                project: 'Платформаи рақамии шуғли ҷавонони вилояти Суғд',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-104',
+                name: 'Ҳакимова Нилуфар Бахтиёровна',
+                uni: 'Донишгоҳи давлатии тиббии Тоҷикистон (ДДТТ)',
+                level: 'Донишгоҳ',
+                specialty: 'Кори табобатӣ (Табиби оилавӣ)',
+                sector: 'Тиб ва тандурустӣ',
+                region: 'ш. Душанбе',
+                gpa: 4.8,
+                skills: ['Ташхиси клиникӣ', 'Тибби оилавӣ', 'Ёрии таъҷилӣ'],
+                project: 'Пешгирии бемориҳои дилу раг дар байни ҷавонон',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-105',
+                name: 'Шарипов Фирдавс Қурбонович',
+                uni: 'Донишгоҳи давлатии Бохтар ба номи Н. Хусрав (ДДБ)',
+                level: 'Донишгоҳ',
+                specialty: 'Агротехнология ва обёрии муосир',
+                sector: 'Кишоварзӣ',
+                region: 'вил. Хатлон',
+                gpa: 4.6,
+                skills: ['Агротехнология', 'Обёрии қатрагӣ', 'Хокшиносӣ'],
+                project: 'Обёрии қатрагӣ дар боғҳои интенсивии водии Вахш',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-106',
+                name: 'Шодиева Гулбаҳор Исмоиловна',
+                uni: 'Донишгоҳи давлатии Кӯлоб ба номи А. Рӯдакӣ (ДДК)',
+                level: 'Донишгоҳ',
+                specialty: 'Информатика ва технологияҳои таълимӣ',
+                sector: 'Маориф',
+                region: 'вил. Хатлон',
+                gpa: 4.9,
+                skills: ['Python', 'Методикаи таълим', 'Забони англисӣ'],
+                project: 'Китобхонаи рақамии интерактивӣ барои мактабҳои деҳот',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-107',
+                name: 'Мирзоев Давлатшоҳ Хушбахтович',
+                uni: 'Донишгоҳи давлатии Хоруғ ба номи М. Назаршоев (ДДХ)',
+                level: 'Донишгоҳ',
+                specialty: 'Энергетика ва захираҳои обӣ',
+                sector: 'Саноат ва энергетика',
+                region: 'ВМКБ',
+                gpa: 4.7,
+                skills: ['Энергетика', 'AutoCAD', 'Забони англисӣ'],
+                project: 'Лоиҳаи нерӯгоҳҳои барқи обии хурд дар Бадахшон',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-108',
+                name: 'Қодиров Меҳроҷ Алишерович',
+                uni: 'Коллеҷи техникии ДТТ ба номи М.С. Осимӣ',
+                level: 'Коллеҷ',
+                specialty: 'Сохтмони саноатӣ ва шаҳрвандӣ',
+                sector: 'Саноат ва энергетика',
+                region: 'НТҶ',
+                gpa: 4.5,
+                skills: ['AutoCAD', 'Идоракунии истеҳсолот', 'Геодезия'],
+                project: 'Лоиҳаи сохтмони мактаби каммасраф дар ноҳияи Рашт',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-109',
+                name: 'Бобоев Рустам Ҳасанович',
+                uni: 'Коллеҷи тиббии ҷумҳуриявӣ',
+                level: 'Коллеҷ',
+                specialty: 'Кори ҳамширагӣ ва фелдшерӣ',
+                sector: 'Тиб ва тандурустӣ',
+                region: 'НТҶ',
+                gpa: 4.7,
+                skills: ['Ёрии таъҷилӣ', 'Тибби оилавӣ', 'Нигоҳубини бемор'],
+                project: 'Нуқтаҳои тиббии сайёр барои деҳоти кӯҳистон',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-110',
+                name: 'Султонова Зарина Комиловна',
+                uni: 'Донишгоҳи давлатии молия ва иқтисоди Тоҷикистон (ДДМИТ)',
+                level: 'Донишгоҳ',
+                specialty: 'Кори бонкӣ ва FinTech',
+                sector: 'Молия ва бонкдорӣ',
+                region: 'ш. Душанбе',
+                gpa: 4.8,
+                skills: ['Таҳлили молиявӣ', 'Excel', 'Қарздиҳӣ'],
+                project: 'Рушди пардохтҳои ғайринақдӣ барои соҳибкорони ҷавон',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-111',
+                name: 'Назаров Ҷамшед Саидович',
+                uni: 'Коллеҷи информатика ва техникаи компютерӣ',
+                level: 'Коллеҷ',
+                specialty: 'Таъминоти барномавии техникаи ҳисоббарор',
+                sector: 'Технологияҳои иттилоотӣ',
+                region: 'ш. Душанбе',
+                gpa: 4.6,
+                skills: ['JavaScript', 'HTML/CSS', 'Маъмурияти шабака'],
+                project: 'Нишонагузории автоматии таҷҳизоти шабакавӣ',
+                invited: false
+            },
+            {
+                id: 'KJV-2026-112',
+                name: 'Ҷӯраев Искандар Маҳмудович',
+                uni: 'Донишгоҳи кӯҳӣ-металлургии Тоҷикистон (ш. Бӯстон)',
+                level: 'Донишгоҳ',
+                specialty: 'Коркарди конҳои маъдан ва металлургия',
+                sector: 'Саноат ва энергетика',
+                region: 'вил. Суғд',
+                gpa: 4.8,
+                skills: ['Идоракунии истеҳсолот', 'ISO', 'AutoCAD'],
+                project: 'Баланд бардоштани самаранокии истихроҷи маъдан',
+                invited: false
+            }
+        ];
+
+        // =========================================================================
+        // 5. ҲОЛАТИ БАРНОМА (STATE + LOCALSTORAGE PERSISTENCE)
+        // =========================================================================
+        let state = {
+            activeTab: 'home',
+            selectedRegion: 'Ҳамаи ҶТ',
+            selectedJobCategory: 'Ҳама',
+            gradLevelFilter: 'all',
+            vacancies: [],
+            graduates: [],
+            savedJobIds: [],
+            appliedJobs: [],
+            referrals: []
+        };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem('korijavon_mobile_v1');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.vacancies = parsed.vacancies && parsed.vacancies.length ? parsed.vacancies : [...DEFAULT_VACANCIES];
+                    state.graduates = parsed.graduates && parsed.graduates.length ? parsed.graduates : [...DEFAULT_GRADUATES];
+                    state.savedJobIds = parsed.savedJobIds || [];
+                    state.appliedJobs = parsed.appliedJobs || [];
+                    state.referrals = parsed.referrals || [];
+                } else {
+                    state.vacancies = [...DEFAULT_VACANCIES];
+                    state.graduates = [...DEFAULT_GRADUATES];
+                }
+            } catch (e) {
+                state.vacancies = [...DEFAULT_VACANCIES];
+                state.graduates = [...DEFAULT_GRADUATES];
+            }
+            updateHeaderBadge();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem('korijavon_mobile_v1', JSON.stringify({
+                    vacancies: state.vacancies,
+                    graduates: state.graduates,
+                    savedJobIds: state.savedJobIds,
+                    appliedJobs: state.appliedJobs,
+                    referrals: state.referrals
+                }));
+            } catch (e) {
+                // Идома бе хатогӣ дар ҳолати маҳдудияти хотира
+            }
+            updateHeaderBadge();
+        }
+
+        function updateHeaderBadge() {
+            const total = state.savedJobIds.length + state.appliedJobs.length + state.referrals.length;
+            document.getElementById('header-saved-badge').textContent = total;
+        }
+
+        // =========================================================================
+        // 6. ИВАЗКУНИИ БАХШҲО (BOTTOM NAVIGATION)
+        // =========================================================================
+        function switchMobileTab(tabId) {
+            state.activeTab = tabId;
+            const views = ['home', 'jobs', 'ai', 'grads', 'register'];
+            views.forEach(v => {
+                const section = document.getElementById(`view-${v}`);
+                const btn = document.getElementById(`nav-btn-${v}`);
+                if (v === tabId) {
+                    section.classList.remove('hidden');
+                    btn.className = 'min-h-[58px] flex flex-col items-center justify-center gap-0.5 text-emerald-800 font-extrabold transition-colors';
+                } else {
+                    section.classList.add('hidden');
+                    btn.className = 'min-h-[58px] flex flex-col items-center justify-center gap-0.5 text-slate-500 font-semibold transition-colors';
+                }
+            });
+
+            if (tabId === 'home') renderHomeDashboard();
+            if (tabId === 'jobs') renderJobs();
+            if (tabId === 'ai') { populateAiDropdown(); runAiMatcher(); }
+            if (tabId === 'grads') renderGraduates();
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =========================================================================
+        // 7. БАХШИ 1: АСОСӢ (ТАҲЛИЛИ БОЗОРИ МЕҲНАТ)
+        // =========================================================================
+        function renderHomeDashboard() {
+            // 1. Чипҳои минтақавӣ
+            const chipsContainer = document.getElementById('home-region-chips');
+            chipsContainer.innerHTML = REGIONS_LIST.map(reg => {
+                const active = state.selectedRegion === reg;
+                return `
+                    <button onclick="selectHomeRegion('${reg}')" class="whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+                        active
+                        ? 'bg-emerald-900 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-700 active:bg-slate-200'
+                    }">
+                        ${reg}
+                    </button>
+                `;
+            }).join('');
+
+            const data = REGION_STATS[state.selectedRegion] || REGION_STATS['Ҳамаи ҶТ'];
+
+            // Навсозии KPI
+            document.getElementById('kpi-vac-count').textContent = data.vacancies;
+            document.getElementById('kpi-grad-count').textContent = data.graduates;
+            document.getElementById('kpi-emp-rate').textContent = data.empRate;
+            document.getElementById('region-avg-salary').textContent = `Маоши миёна: ${data.avgSalary}`;
+            document.getElementById('region-summary-title').textContent = state.selectedRegion;
+            document.getElementById('region-ratio-badge').textContent = data.ratioText;
+            document.getElementById('region-top-needs').innerHTML = `<strong>Ихтисосҳои серталаб:</strong> ${data.topNeeds}`;
+
+            // 2. Диаграммаи муқоисавии 6 соҳа (Responsive Mobile Progress Chart)
+            const maxVal = Math.max(...data.demand, ...data.supply, 1);
+            const barsContainer = document.getElementById('mobile-sector-bars');
+            barsContainer.innerHTML = SECTORS_6.map((sec, i) => {
+                const dVal = data.demand[i];
+                const sVal = data.supply[i];
+                const dPct = Math.max(8, Math.round((dVal / maxVal) * 100));
+                const sPct = Math.max(8, Math.round((sVal / maxVal) * 100));
+                const deficit = dVal > sVal;
+
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-800">${sec}</span>
+                            ${deficit
+                                ? `<span class="text-[10px] font-extrabold text-red-600 bg-red-50 px-2 py-0.5 rounded-md">Норасоӣ: ${dVal} / ${sVal}</span>`
+                                : `<span class="text-[10px] font-bold text-slate-500">${dVal} / ${sVal}</span>`
+                            }
+                        </div>
+                        <div class="space-y-1">
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-700 rounded-full transition-all duration-500" style="width: ${dPct}%"></div>
+                            </div>
+                            <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                <div class="h-full bg-gold-500 rounded-full transition-all duration-500" style="width: ${sPct}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectHomeRegion(region) {
+            state.selectedRegion = region;
+            renderHomeDashboard();
+        }
+
+        function exportMobileData(format) {
+            const payload = {
+                platform: 'КориҶавон.tj — Версияи мобилӣ (2026)',
+                region: state.selectedRegion,
+                vacancies: state.vacancies,
+                graduates: state.graduates
+            };
+
+            let content = '';
+            let mime = '';
+            let filename = '';
+
+            if (format === 'json') {
+                content = JSON.stringify(payload, null, 2);
+                mime = 'application/json;charset=utf-8;';
+                filename = 'korijavon_mobile_2026.json';
+            } else {
+                const headers = ['Рамз', 'Ному насаб', 'Муассиса', 'Ихтисос', 'Минтақа', 'GPA'];
+                const rows = state.graduates.map(g => [
+                    g.id, `"${g.name}"`, `"${g.uni}"`, `"${g.specialty}"`, `"${g.region}"`, g.gpa
+                ].join(','));
+                content = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+                mime = 'text/csv;charset=utf-8;';
+                filename = 'korijavon_graduates_2026.csv';
+            }
+
+            const blob = new Blob([content], { type: mime });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            showMobileToast(`Махзан дар шакли ${format.toUpperCase()} боргирӣ шуд`);
+        }
+
+        // =========================================================================
+        // 8. БАХШИ 2: ВАКАНСИЯҲО (ҶОЙҲОИ КОРӢ ВА ДАРХОСТИ ФАВРӢ)
+        // =========================================================================
+        function renderJobs() {
+            const categories = ['Ҳама', 'IT', 'Бонкӣ', 'Муҳандисӣ', 'Тиб', 'Маориф', 'Таҷрибаомӯзӣ'];
+            const pillsEl = document.getElementById('job-category-pills');
+            pillsEl.innerHTML = categories.map(cat => {
+                const active = state.selectedJobCategory === cat;
+                return `
+                    <button onclick="selectJobCategory('${cat}')" class="whitespace-nowrap px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                        active
+                        ? 'bg-emerald-900 text-white shadow-sm'
+                        : 'bg-slate-100 text-slate-700 active:bg-slate-200'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+
+            const query = document.getElementById('job-search-input').value.trim().toLowerCase();
+            const filtered = state.vacancies.filter(v => {
+                const matchCat = state.selectedJobCategory === 'Ҳама' || v.category === state.selectedJobCategory;
+                const matchQ = !query ||
+                    v.title.toLowerCase().includes(query) ||
+                    v.company.toLowerCase().includes(query) ||
+                    v.skills.some(s => s.toLowerCase().includes(query));
+                return matchCat && matchQ;
+            });
+
+            document.getElementById('jobs-count-label').textContent = `${filtered.length} вакансия`;
+
+            const listEl = document.getElementById('jobs-list-container');
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+                        <p class="text-sm font-bold text-slate-800">Ҷойи корӣ ёфт нашуд</p>
+                        <p class="text-xs text-slate-500 mt-1">Калимаи ҷустуҷӯ ё категорияро иваз кунед.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(v => {
+                const isSaved = state.savedJobIds.includes(v.id);
+                const isApplied = state.appliedJobs.some(a => a.jobId === v.id);
+
+                return `
+                    <article class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 text-[10px] font-bold border border-emerald-200">${v.category}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">${v.region}</span>
+                                </div>
+                                <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${v.title}</h3>
+                                <p class="text-xs font-bold text-emerald-700 mt-0.5">${v.company}</p>
+                            </div>
+                            <button onclick="toggleSaveJob('${v.id}')" aria-label="Захира кардан" class="p-2 rounded-xl border ${isSaved ? 'bg-gold-50 border-gold-300 text-gold-600' : 'bg-slate-50 border-slate-200 text-slate-400'} shrink-0">
+                                <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-slate-500">Маоши моҳона:</span>
+                            <span class="text-xs font-extrabold text-emerald-950">${v.salaryMin.toLocaleString('ru-RU')} – ${v.salaryMax.toLocaleString('ru-RU')} сомонӣ</span>
+                        </div>
+
+                        <p class="text-xs text-slate-600 leading-relaxed">${v.desc}</p>
+
+                        <div class="flex flex-wrap gap-1.5">
+                            ${v.skills.map(s => `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-semibold">${s}</span>`).join('')}
+                        </div>
+
+                        <button onclick="openJobApplySheet('${v.id}')" class="w-full py-2.5 px-4 rounded-xl text-xs font-extrabold transition-all ${
+                            isApplied
+                            ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                            : 'bg-emerald-900 active:bg-emerald-950 text-white shadow-sm'
+                        }">
+                            ${isApplied ? '✓ Дархост фиристода шудааст' : 'Фиристодани дархост'}
+                        </button>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function selectJobCategory(cat) {
+            state.selectedJobCategory = cat;
+            renderJobs();
+        }
+
+        function toggleSaveJob(jobId) {
+            const idx = state.savedJobIds.indexOf(jobId);
+            if (idx === -1) {
+                state.savedJobIds.push(jobId);
+                showMobileToast('Вакансия ба рӯйхати захирашудаҳо илова шуд');
+            } else {
+                state.savedJobIds.splice(idx, 1);
+                showMobileToast('Аз рӯйхати захирашудаҳо гирифта шуд');
+            }
+            saveState();
+            renderJobs();
+        }
+
+        function openJobApplySheet(jobId) {
+            const job = state.vacancies.find(v => v.id === jobId);
+            if (!job) return;
+
+            openBottomSheet(`
+                <div class="space-y-4">
+                    <div>
+                        <span class="text-[11px] font-extrabold uppercase text-gold-600">Пешниҳоди номзадӣ</span>
+                        <h3 class="text-lg font-extrabold text-emerald-950 mt-0.5">${job.title}</h3>
+                        <p class="text-xs font-bold text-emerald-700">${job.company} • ${job.region}</p>
+                    </div>
+
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div>
+                            <label for="sheet-grad-select" class="block text-xs font-bold text-slate-700 mb-1">Хатмкунандаро аз махзан интихоб кунед:</label>
+                            <select id="sheet-grad-select" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 outline-none">
+                                ${state.graduates.map(g => `<option value="${g.id}">${g.name} (${g.specialty})</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label for="sheet-cover-note" class="block text-xs font-bold text-slate-700 mb-1">Паёми мухтасар ба корфармо (ихтиёрӣ):</label>
+                            <textarea id="sheet-cover-note" rows="2" placeholder="Омодаам дар мусоҳиба иштирок намоям..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none"></textarea>
+                        </div>
+                    </div>
+
+                    <button onclick="confirmMobileJobApply('${job.id}')" class="w-full py-3.5 rounded-xl bg-emerald-800 active:bg-emerald-900 text-white font-extrabold text-sm shadow-md">
+                        ✓ Тасдиқ ва фиристодани дархост
+                    </button>
+                </div>
+            `);
+        }
+
+        function confirmMobileJobApply(jobId) {
+            const job = state.vacancies.find(v => v.id === jobId);
+            const gradId = document.getElementById('sheet-grad-select').value;
+            const grad = state.graduates.find(g => g.id === gradId) || state.graduates[0];
+            if (!job || !grad) return;
+
+            state.appliedJobs.unshift({
+                jobId: job.id,
+                jobTitle: job.title,
+                company: job.company,
+                gradName: grad.name,
+                date: 'Имрӯз'
+            });
+            saveState();
+            renderJobs();
+            closeBottomSheet();
+            showMobileToast(`Дархости ${grad.name} ба «${job.company}» фиристода шуд!`);
+        }
+
+        // =========================================================================
+        // 9. БАХШИ 3: AI-МУВОФИҚ (ПАЙВАСТСОЗИИ ЗЕҲНӢ)
+        // =========================================================================
+        function populateAiDropdown() {
+            const sel = document.getElementById('ai-grad-select');
+            const prev = sel.value;
+            sel.innerHTML = state.graduates.map(g =>
+                `<option value="${g.id}">${g.name} — ${g.uni.split('(')[0].trim()}</option>`
+            ).join('');
+            if (prev && state.graduates.some(g => g.id === prev)) {
+                sel.value = prev;
+            }
+            onAiGraduateChange();
+        }
+
+        function onAiGraduateChange() {
+            const id = document.getElementById('ai-grad-select').value;
+            const g = state.graduates.find(item => item.id === id) || state.graduates[0];
+            if (!g) return;
+            document.getElementById('ai-sector-input').value = g.sector;
+            document.getElementById('ai-region-input').value = g.region;
+            document.getElementById('ai-gpa-input').value = g.gpa;
+            document.getElementById('ai-skills-input').value = g.skills.join(', ');
+        }
+
+        function runAiMatcher() {
+            const gradId = document.getElementById('ai-grad-select').value;
+            const grad = state.graduates.find(g => g.id === gradId) || state.graduates[0];
+            const sector = document.getElementById('ai-sector-input').value;
+            const region = document.getElementById('ai-region-input').value;
+            const gpa = parseFloat(document.getElementById('ai-gpa-input').value) || 4.5;
+            const skills = document.getElementById('ai-skills-input').value
+                .split(',')
+                .map(s => s.trim().toLowerCase())
+                .filter(Boolean);
+
+            const results = state.vacancies.map(v => {
+                // 1. Ихтисос / Соҳа (40%)
+                const sScore = (v.sector === sector) ? 40 : 14;
+                // 2. Малакаҳо (35%)
+                let matched = 0;
+                v.skills.forEach(req => {
+                    const rLow = req.toLowerCase();
+                    if (skills.some(us => us.includes(rLow) || rLow.includes(us))) matched++;
+                });
+                const kRatio = v.skills.length ? (matched / v.skills.length) : 0.5;
+                const kScore = Math.round(12 + kRatio * 23);
+                // 3. Минтақа (15%)
+                const rScore = (v.region === region) ? 15 : 8;
+                // 4. GPA (10%)
+                const gScore = Math.min(10, Math.max(5, Math.round((gpa / 5.0) * 10)));
+
+                const total = sScore + kScore + rScore + gScore;
+
+                return {
+                    job: v,
+                    total,
+                    pcts: {
+                        sec: Math.round((sScore / 40) * 100),
+                        skl: Math.round((kScore / 35) * 100),
+                        reg: Math.round((rScore / 15) * 100),
+                        gpa: Math.round((gScore / 10) * 100)
+                    }
+                };
+            }).sort((a, b) => b.total - a.total).slice(0, 4);
+
+            const listEl = document.getElementById('ai-results-list');
+            listEl.innerHTML = results.map((res, idx) => {
+                const j = res.job;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border ${idx === 0 ? 'border-emerald-600 ring-2 ring-emerald-600/15' : 'border-slate-200'} shadow-sm space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                ${idx === 0 ? '<span class="inline-block mb-1 px-2 py-0.5 rounded-full bg-gold-100 text-gold-600 text-[10px] font-extrabold">★ Беҳтарин мувофиқат</span>' : ''}
+                                <h3 class="text-sm font-extrabold text-slate-900 leading-snug">${j.title}</h3>
+                                <p class="text-xs font-bold text-emerald-700">${j.company} • ${j.region}</p>
+                            </div>
+                            <div class="px-3 py-1.5 rounded-xl ${res.total >= 85 ? 'bg-emerald-800 text-white' : 'bg-gold-500 text-emerald-950'} text-center shrink-0">
+                                <div class="text-base font-extrabold leading-none">${res.total}%</div>
+                                <div class="text-[9px] font-bold uppercase mt-0.5">AI Хол</div>
+                            </div>
+                        </div>
+
+                        <!-- 4 меъёри мутобиқат -->
+                        <div class="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                            <div class="bg-slate-50 p-2 rounded-xl">
+                                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Ихтисос (40%)</span><span>${res.pcts.sec}%</span></div>
+                                <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-700" style="width:${res.pcts.sec}%"></div></div>
+                            </div>
+                            <div class="bg-slate-50 p-2 rounded-xl">
+                                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Малакаҳо (35%)</span><span>${res.pcts.skl}%</span></div>
+                                <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-gold-500" style="width:${res.pcts.skl}%"></div></div>
+                            </div>
+                            <div class="bg-slate-50 p-2 rounded-xl">
+                                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>Минтақа (15%)</span><span>${res.pcts.reg}%</span></div>
+                                <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-900" style="width:${res.pcts.reg}%"></div></div>
+                            </div>
+                            <div class="bg-slate-50 p-2 rounded-xl">
+                                <div class="flex justify-between font-bold text-slate-700 mb-1"><span>GPA (10%)</span><span>${res.pcts.gpa}%</span></div>
+                                <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden"><div class="h-full bg-emerald-500" style="width:${res.pcts.gpa}%"></div></div>
+                            </div>
+                        </div>
+
+                        <button onclick="issueDigitalReferral('${grad ? grad.id : ''}', '${j.id}', ${res.total})" class="w-full py-2.5 px-4 rounded-xl bg-emerald-900 active:bg-emerald-950 text-white text-xs font-extrabold shadow-sm">
+                            Фиристодани роҳхати электронӣ →
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function issueDigitalReferral(gradId, jobId, score) {
+            const grad = state.graduates.find(g => g.id === gradId) || state.graduates[0];
+            const job = state.vacancies.find(j => j.id === jobId);
+            if (!grad || !job) return;
+
+            const refNum = 'KJV-2026-' + Math.floor(1000 + Math.random() * 8999);
+            state.referrals.unshift({
+                refNum,
+                gradName: grad.name,
+                uni: grad.uni,
+                company: job.company,
+                jobTitle: job.title,
+                score
+            });
+            saveState();
+
+            openBottomSheet(`
+                <div class="space-y-4">
+                    <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-950 to-emerald-800 text-white border border-gold-400/50 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 text-[10px] font-bold">✓ Роҳхати расмии электронӣ</span>
+                            <span class="font-mono text-xs font-extrabold text-gold-400">№ ${refNum}</span>
+                        </div>
+                        <h3 class="text-base font-extrabold">Роҳхати шуғли хатмкунанда — 2026</h3>
+                        <p class="text-[11px] text-emerald-100">Низоми иттилоотӣ-таҳлилии «КориҶавон.tj»</p>
+                    </div>
+
+                    <div class="space-y-2 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-500 block">Хатмкунанда:</span>
+                            <strong class="text-slate-900 text-sm">${grad.name}</strong>
+                            <span class="text-emerald-700 block mt-0.5">${grad.uni}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-500 block">Корфармо ва вазифа:</span>
+                            <strong class="text-slate-900 text-sm">${job.company}</strong>
+                            <span class="text-slate-700 block mt-0.5">${job.title}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
+                            <span class="font-bold text-emerald-900">Индекси мутобиқати AI:</span>
+                            <span class="text-base font-extrabold text-emerald-800">${score}%</span>
+                        </div>
+                    </div>
+
+                    <button onclick="closeBottomSheet(); showMobileToast('Роҳхати № ${refNum} захира ва фиристода шуд!');" class="w-full py-3 rounded-xl bg-emerald-900 text-white font-extrabold text-sm">
+                        Тасдиқ ва пӯшидан
+                    </button>
+                </div>
+            `);
+        }
+
+        // =========================================================================
+        // 10. БАХШИ 4: КАДРҲО (МАХЗАНИ ХАТМКУНАНДАГОН)
+        // =========================================================================
+        function setGradLevelFilter(lvl) {
+            state.gradLevelFilter = lvl;
+            ['all', 'uni', 'col'].forEach(key => {
+                const el = document.getElementById(`g-lvl-${key}`);
+                el.className = 'py-2 rounded-lg text-xs font-bold text-slate-600';
+            });
+            const activeKey = lvl === 'all' ? 'all' : (lvl === 'Донишгоҳ' ? 'uni' : 'col');
+            document.getElementById(`g-lvl-${activeKey}`).className = 'py-2 rounded-lg text-xs font-extrabold bg-white text-emerald-900 shadow-sm';
+            renderGraduates();
+        }
+
+        function renderGraduates() {
+            const reg = document.getElementById('grad-region-filter').value;
+            const filtered = state.graduates.filter(g => {
+                const matchLvl = state.gradLevelFilter === 'all' || g.level === state.gradLevelFilter;
+                const matchReg = reg === 'all' || g.region === reg;
+                return matchLvl && matchReg;
+            });
+
+            document.getElementById('grads-count-label').textContent = `${filtered.length} кадр`;
+
+            const container = document.getElementById('grads-list-container');
+            container.innerHTML = filtered.map(g => `
+                <article onclick="openGraduatePassportSheet('${g.id}')" class="bg-white rounded-2xl p-4 border border-slate-200 active:border-emerald-600 shadow-sm space-y-2.5 cursor-pointer">
+                    <div class="flex items-center justify-between">
+                        <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${g.id}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${g.invited ? 'bg-gold-100 text-gold-600' : 'bg-emerald-50 text-emerald-800'}">
+                            ${g.invited ? '✓ Даъватшуда' : `GPA: ${g.gpa.toFixed(1)}`}
+                        </span>
+                    </div>
+
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900">${g.name}</h3>
+                        <p class="text-xs font-bold text-emerald-700 mt-0.5">${g.uni}</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">${g.specialty} • <strong>${g.region}</strong></p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-1">
+                        ${g.skills.map(s => `<span class="px-2 py-0.5 rounded-md bg-emerald-50/80 text-emerald-900 text-[10px] font-semibold">${s}</span>`).join('')}
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function openGraduatePassportSheet(gradId) {
+            const g = state.graduates.find(item => item.id === gradId);
+            if (!g) return;
+
+            openBottomSheet(`
+                <div class="space-y-4">
+                    <div class="border-b border-slate-100 pb-3">
+                        <div class="flex items-center gap-2">
+                            <span class="font-mono text-xs font-bold bg-slate-100 px-2.5 py-0.5 rounded-lg text-slate-700">${g.id}</span>
+                            <span class="text-xs font-bold bg-gold-50 text-gold-600 border border-gold-200 px-2.5 py-0.5 rounded-full">GPA: ${g.gpa.toFixed(1)} / 5.0</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-emerald-950 mt-2">${g.name}</h3>
+                        <p class="text-xs font-bold text-emerald-700">${g.uni} (${g.level})</p>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <span class="text-slate-500 block">Ихтисос ва минтақа:</span>
+                            <strong class="text-slate-900">${g.specialty} • ${g.region}</strong>
+                        </div>
+                        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                            <span class="text-emerald-800 font-bold block mb-0.5">Лоиҳаи илмӣ-дипломӣ:</span>
+                            <strong class="text-slate-900">${g.project}</strong>
+                        </div>
+                        <div>
+                            <span class="text-slate-500 font-bold block mb-1.5">Малакаҳои тасдиқшуда:</span>
+                            <div class="flex flex-wrap gap-1.5">
+                                ${g.skills.map(s => `<span class="px-2.5 py-1 rounded-lg bg-emerald-900 text-white text-[11px] font-semibold">${s}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 pt-2">
+                        <button onclick="closeBottomSheet(); switchMobileTab('ai'); document.getElementById('ai-grad-select').value='${g.id}'; onAiGraduateChange(); runAiMatcher();" class="py-3 px-3 rounded-xl bg-gold-500 text-emerald-950 font-extrabold text-xs">
+                            ⚡ AI-Мувофиқ
+                        </button>
+                        <button onclick="inviteGradFromSheet('${g.id}')" class="py-3 px-3 rounded-xl bg-emerald-800 text-white font-extrabold text-xs">
+                            ${g.invited ? '✓ Даъват шудааст' : 'Даъват ба мусоҳиба'}
+                        </button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function inviteGradFromSheet(gradId) {
+            const g = state.graduates.find(item => item.id === gradId);
+            if (!g) return;
+            g.invited = true;
+            saveState();
+            renderGraduates();
+            closeBottomSheet();
+            showMobileToast(`Даъватнома ба ${g.name} фиристода шуд!`);
+        }
+
+        // =========================================================================
+        // 11. БАХШИ 5: САБТИ НОМ (ДАРХОСТИ ХАТМКУНАНДА ВА ЭЪЛОНИ КОРФАРМО)
+        // =========================================================================
+        function switchRegType(type) {
+            const gradBox = document.getElementById('reg-form-grad-box');
+            const empBox = document.getElementById('reg-form-emp-box');
+            const tabGrad = document.getElementById('reg-tab-grad');
+            const tabEmp = document.getElementById('reg-tab-emp');
+
+            if (type === 'grad') {
+                gradBox.classList.remove('hidden');
+                empBox.classList.add('hidden');
+                tabGrad.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-900 text-white shadow-sm transition-all';
+                tabEmp.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 transition-all';
+            } else {
+                gradBox.classList.add('hidden');
+                empBox.classList.remove('hidden');
+                tabEmp.className = 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-gold-600 text-white shadow-sm transition-all';
+                tabGrad.className = 'py-2.5 px-3 rounded-xl text-xs font-bold text-slate-700 transition-all';
+            }
+        }
+
+        function submitNewGraduate(event) {
+            event.preventDefault();
+            const name = document.getElementById('m-grad-name').value.trim();
+            const level = document.getElementById('m-grad-level').value;
+            const gpa = parseFloat(document.getElementById('m-grad-gpa').value) || 4.6;
+            const uni = document.getElementById('m-grad-uni').value.trim();
+            const specialty = document.getElementById('m-grad-spec').value.trim();
+            const sector = document.getElementById('m-grad-sector').value;
+            const region = document.getElementById('m-grad-region').value;
+            const skills = document.getElementById('m-grad-skills').value.split(',').map(s => s.trim()).filter(Boolean);
+
+            const id = 'KJV-2026-' + Math.floor(200 + Math.random() * 799);
+            state.graduates.unshift({
+                id,
+                name,
+                uni,
+                level,
+                specialty,
+                sector,
+                region,
+                gpa,
+                skills: skills.length ? skills : ['Мутахассиси ҷавон'],
+                project: 'Лоиҳаи хатми соҳаи ' + specialty,
+                invited: false
+            });
+
+            saveState();
+            document.getElementById('mobile-grad-form').reset();
+
+            openBottomSheet(`
+                <div class="space-y-4 text-center">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto text-xl font-extrabold">✓</div>
+                    <div>
+                        <span class="text-xs font-mono font-bold text-gold-600 bg-gold-50 px-3 py-1 rounded-full border border-gold-200">${id}</span>
+                        <h3 class="text-lg font-extrabold text-emerald-950 mt-2">Шиносномаи рақамӣ сохта шуд!</h3>
+                        <p class="text-xs text-slate-600 mt-1">Маълумоти <strong>${name}</strong> ба махзани кадрҳо ва низоми AI-Мувофиқ ворид гардид.</p>
+                    </div>
+                    <button onclick="closeBottomSheet(); switchMobileTab('grads');" class="w-full py-3 rounded-xl bg-emerald-900 text-white font-extrabold text-sm">
+                        Дидан дар Махзани Кадрҳо →
+                    </button>
+                </div>
+            `);
+        }
+
+        function submitNewVacancy(event) {
+            event.preventDefault();
+            const company = document.getElementById('m-emp-company').value.trim();
+            const title = document.getElementById('m-emp-title').value.trim();
+            const category = document.getElementById('m-emp-cat').value;
+            const region = document.getElementById('m-emp-region').value;
+            const salaryMin = parseInt(document.getElementById('m-emp-sal-min').value, 10) || 3500;
+            const salaryMax = parseInt(document.getElementById('m-emp-sal-max').value, 10) || 5500;
+            const skills = document.getElementById('m-emp-skills').value.split(',').map(s => s.trim()).filter(Boolean);
+
+            const sectorMap = {
+                'IT': 'Технологияҳои иттилоотӣ',
+                'Бонкӣ': 'Молия ва бонкдорӣ',
+                'Муҳандисӣ': 'Саноат ва энергетика',
+                'Тиб': 'Тиб ва тандурустӣ',
+                'Маориф': 'Маориф',
+                'Таҷрибаомӯзӣ': 'Технологияҳои иттилоотӣ'
+            };
+
+            state.vacancies.unshift({
+                id: 'VAC-' + Math.floor(20 + Math.random() * 80),
+                title,
+                company,
+                category,
+                sector: sectorMap[category] || 'Технологияҳои иттилоотӣ',
+                region,
+                salaryMin,
+                salaryMax,
+                skills: skills.length ? skills : ['Масъулиятшиносӣ'],
+                desc: `Ҷойи кории нав дар «${company}» (${region}) барои хатмкунандагони ҷавон.`
+            });
+
+            saveState();
+            document.getElementById('mobile-emp-form').reset();
+            showMobileToast(`Вакансияи «${title}» нашр шуд!`);
+            switchMobileTab('jobs');
+        }
+
+        // =========================================================================
+        // 12. РОҲНАМОИ НАСБИ PWA ВА ДАРХОСТҲОИ МАН (BOTTOM SHEETS)
+        // =========================================================================
+        function openPwaInstallSheet() {
+            openBottomSheet(`
+                <div class="space-y-4">
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold">Web App / PWA</span>
+                        <h3 class="text-lg font-extrabold text-emerald-950 mt-1.5">Насб кардани «КориҶавон.tj» дар телефон</h3>
+                        <p class="text-xs text-slate-600 mt-1">Шумо метавонед ин платформаро бевосита аз браузер ба экрани асосии смартфони худ (Home Screen) мисли барномаи аслӣ насб кунед:</p>
+                    </div>
+
+                    <div class="space-y-2.5 text-xs">
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                            <div class="font-extrabold text-emerald-900">1. Барои Android (Google Chrome):</div>
+                            <p class="text-slate-600 leading-relaxed">Дар кунҷи рости болои браузер тугмаи се нуқта (<strong>⋮</strong>)-ро пахш карда, банди <strong>«Добавить на гл. экран»</strong> (ё <strong>Install app</strong>)-ро интихоб кунед.</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+                            <div class="font-extrabold text-emerald-900">2. Барои iPhone / iOS (Safari):</div>
+                            <p class="text-slate-600 leading-relaxed">Дар поёни экран тугмаи мубодила (<strong>Share</strong> — мураббаъ бо тирчаи боло)-ро пахш карда, <strong>«На экран „Домой“»</strong> (Add to Home Screen)-ро интихоб намоед.</p>
+                        </div>
+                    </div>
+
+                    <button onclick="closeBottomSheet()" class="w-full py-3 rounded-xl bg-emerald-900 text-white font-extrabold text-sm">
+                        Фаҳмо, ташаккур
+                    </button>
+                </div>
+            `);
+        }
+
+        function openMyActivitySheet() {
+            const savedJobs = state.vacancies.filter(v => state.savedJobIds.includes(v.id));
+
+            openBottomSheet(`
+                <div class="space-y-4">
+                    <h3 class="text-lg font-extrabold text-emerald-950">Фаъолияти ман ва Дархостҳо</h3>
+
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase text-emerald-800">Дархостҳои фиристодашуда (${state.appliedJobs.length})</h4>
+                        ${state.appliedJobs.length === 0
+                            ? '<p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">Ҳоло дархосте фиристода нашудааст.</p>'
+                            : state.appliedJobs.map(a => `
+                                <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs">
+                                    <div class="font-extrabold text-slate-900">${a.jobTitle}</div>
+                                    <div class="text-emerald-800 font-semibold">${a.company} • Номзад: ${a.gradName}</div>
+                                </div>
+                            `).join('')
+                        }
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase text-gold-600">Роҳхатҳои электронии AI (${state.referrals.length})</h4>
+                        ${state.referrals.length === 0
+                            ? '<p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">Ҳоло роҳхате содир нашудааст.</p>'
+                            : state.referrals.map(r => `
+                                <div class="p-3 rounded-xl bg-gold-50 border border-gold-200 text-xs">
+                                    <div class="flex justify-between font-bold"><span class="font-mono text-gold-600">№ ${r.refNum}</span><span>${r.score}% AI</span></div>
+                                    <div class="font-extrabold text-slate-900 mt-0.5">${r.gradName} → ${r.company}</div>
+                                </div>
+                            `).join('')
+                        }
+                    </div>
+
+                    <div class="space-y-2">
+                        <h4 class="text-xs font-extrabold uppercase text-slate-600">Вакансияҳои захирашуда (${savedJobs.length})</h4>
+                        ${savedJobs.length === 0
+                            ? '<p class="text-xs text-slate-500 bg-slate-50 p-3 rounded-xl">Рӯйхати захирашудаҳо холӣ аст.</p>'
+                            : savedJobs.map(s => `
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex justify-between items-center">
+                                    <div>
+                                        <div class="font-bold text-slate-900">${s.title}</div>
+                                        <div class="text-slate-500">${s.company}</div>
+                                    </div>
+                                    <button onclick="closeBottomSheet(); openJobApplySheet('${s.id}');" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 text-white font-bold text-[11px]">Дархост</button>
+                                </div>
+                            `).join('')
+                        }
+                    </div>
+                </div>
+            `);
+        }
+
+        // =========================================================================
+        // 13. ЁРИРАСОНҲОИ UI (BOTTOM SHEET & TOAST)
+        // =========================================================================
+        function openBottomSheet(htmlContent) {
+            document.getElementById('bottom-sheet-body').innerHTML = htmlContent;
+            const overlay = document.getElementById('bottom-sheet-overlay');
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+        }
+
+        function closeBottomSheet() {
+            const overlay = document.getElementById('bottom-sheet-overlay');
+            overlay.classList.add('hidden');
+            overlay.classList.remove('flex');
+        }
+
+        function closeBottomSheetOnBackdrop(e) {
+            if (e.target.id === 'bottom-sheet-overlay') {
+                closeBottomSheet();
+            }
+        }
+
+        let toastTimeout;
+        function showMobileToast(msg) {
+            const toast = document.getElementById('mobile-toast');
+            document.getElementById('mobile-toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3200);
+        }
+
+        // Оғози кор ҳангоми кушода шудани барнома
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderHomeDashboard();
+        });
+    </script>
+</body>
+</html>
